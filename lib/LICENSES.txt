@@ -1,0 +1,7 @@
+本資料夾內的第三方程式庫均採用 MIT 授權（pako 為 MIT 及 Zlib 授權）：
+- gifenc 1.0.3 — Matt DesLauriers — https://github.com/mattdesl/gifenc
+- UPNG.js 2.1.0 — Photopea — https://github.com/photopea/UPNG.js
+- pako 1.0.11 — https://github.com/nodeca/pako
+- fflate 0.8.2 — 101arrowz — https://github.com/101arrowz/fflate
+- webm-muxer 5.0.3 — Vanilagy — https://github.com/Vanilagy/webm-muxer
+  （已作少量修改：新增 meta.alphaSideData，用於寫入 WebM 透明度）

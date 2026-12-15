@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會走路的小人</title>
+<meta name="claude:search" content="A walking-figure scene maker for chunky tube-style stick figures with ball joints. Set the frame ratio, clarity and background, add up to 20 figures and give each its own direction, speed, size, position and colours, let them walk on the spot or across the frame, then export a looping GIF, APNG, WebM or PNG frame sequence. Works like a small animated scene or sprite generator.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--ground:light-dark(#0f4a35,#072a1e);--leaf1:light-dark(#1f6b4a,#0f3b2a);--leaf2:light-dark(#2f8a5c,#16503a);--sun:#ffd23f;
+--card:light-dark(#fff6dc,#123a2c);--soft:light-dark(#f3e6bd,#1b4a38);--line:light-dark(#0d3b2c,#7fd8a0);
+--ink:light-dark(#0d2b20,#fff6dc);--mute:light-dark(#4d6b5c,#a9d4bb);--acc:#ff6b4a;--lime:#c8f04a;--sky:#52c7e8;--accSoft:light-dark(#ffe1d6,#3b2a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 "Chiron GoRound TC","Noto Sans HK",system-ui,sans-serif;overflow-x:clip;min-height:100vh;position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco svg{position:absolute}
+.deco .l1{top:-80px;right:-60px;width:min(46vw,520px);transform-origin:80% 10%;animation:sway 7s ease-in-out infinite}
+.deco .l2{bottom:-110px;left:-90px;width:min(50vw,560px);transform-origin:10% 90%;animation:sway 9s ease-in-out infinite reverse}
+.deco .sun{top:26px;left:46%;width:120px;animation:spin 40s linear infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+header,main{position:relative;z-index:1}
+header{max-width:1320px;margin:0 auto;padding:26px 20px 8px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;font-weight:800;color:#fff6dc;text-shadow:4px 4px 0 #0a2a1e;transform:rotate(-1.5deg)}
+header p{margin:0;color:#0d2b20;background:var(--lime);padding:6px 14px;border-radius:999px;font-weight:600;transform:rotate(1.5deg);box-shadow:3px 3px 0 #0a2a1e}
+main{max-width:1320px;margin:0 auto;padding:14px 20px 48px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 410px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stageCard{position:sticky;top:16px;background:var(--sun);border-radius:28px 28px 28px 60px;padding:18px;border:3px solid #0a2a1e;box-shadow:8px 8px 0 #0a2a1e}
+@media(max-width:900px){.stageCard{position:static}}
+.stage{height:min(70vh,760px);min-height:300px;display:flex;align-items:center;justify-content:center;border-radius:18px;border:3px solid #0a2a1e;
+background:repeating-conic-gradient(#e9f3dc 0 25%,#fffbea 0 50%) 0 0/24px 24px}
+@media(max-width:900px){.stage{height:56vh}}
+.stage canvas{max-width:calc(100% - 28px);max-height:calc(100% - 28px);display:block;touch-action:none;cursor:pointer;box-shadow:0 0 0 2px #0a2a1e}
+.stage canvas.drag{cursor:grabbing}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:#0d2b20;font-size:13px;font-weight:600}
+.cap b{font-weight:800}
+.panel{background:var(--card);border-radius:28px 60px 28px 28px;border:3px solid #0a2a1e;box-shadow:8px 8px 0 #0a2a1e;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px;margin:16px 16px 0;background:var(--ground);border-radius:999px}
+.tabs button{height:40px;border:0;border-radius:999px;background:transparent;color:#cfe9d8;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--lime);color:#0d2b20;font-weight:800}
+.pane{padding:6px 20px 22px}
+h2{font-size:14px;font-weight:800;color:var(--acc);margin:20px 0 4px;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:14px;height:14px;border-radius:50% 0 50% 50%;background:var(--leaf2);transform:rotate(45deg)}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:12px;min-height:50px;border-bottom:2px dotted color-mix(in srgb,var(--line) 25%,transparent)}
+.row:last-child{border-bottom:0}
+.row>span{color:var(--mute);font-size:14px;font-weight:600}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
+.ctl output{min-width:3.6em;text-align:end;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600}
+input[type=range]{flex:1;min-width:100px;accent-color:var(--acc);height:32px;margin:0}
+input[type=color]{width:38px;height:38px;border:2px solid #0a2a1e;border-radius:50%;padding:2px;background:var(--card);cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+input[type=number]{width:76px;height:40px;border-radius:12px;border:2px solid #0a2a1e;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-align:center}
+input[type=file]{font:inherit;font-size:13px;max-width:100%}
+select{font:inherit;font-size:16px;height:42px;border-radius:14px;border:2px solid #0a2a1e;background:var(--card);color:var(--ink);padding:0 10px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--soft);border-radius:16px;width:100%}
+.seg button{flex:1 0 auto;min-width:44px;height:34px;padding:0 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:800;box-shadow:2px 2px 0 #0a2a1e}
+.tog{display:flex;align-items:center;justify-content:space-between;width:100%;cursor:pointer;font-size:14px}
+.tog input{appearance:none;width:46px;height:28px;border-radius:14px;background:var(--soft);border:2px solid #0a2a1e;position:relative;cursor:pointer;margin:0;flex:none}
+.tog input::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #0a2a1e;transition:transform .15s}
+.tog input:checked{background:var(--lime)}.tog input:checked::after{transform:translateX(18px)}
+.people{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0}
+.people button{width:38px;height:38px;border-radius:50%;border:2px solid #0a2a1e;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.people button.all{width:auto;padding:0 16px;border-radius:19px}
+.people button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:2px 2px 0 #0a2a1e}
+.figbox{background:var(--accSoft);border:2px dashed var(--acc);border-radius:20px;padding:4px 14px;margin-top:4px}
+.figbox .row{grid-template-columns:72px minmax(0,1fr)}
+.btn{height:38px;padding:0 16px;border-radius:19px;border:2px solid #0a2a1e;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.fmt{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0}
+.fmt button{text-align:start;padding:10px 12px;border-radius:16px;border:2px solid #0a2a1e;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.fmt button b{display:block;font-size:16px;font-weight:800}
+.fmt button small{color:var(--mute);font-size:12px}
+.fmt button[aria-pressed=true]{background:var(--sky);color:#0d2b20;box-shadow:3px 3px 0 #0a2a1e}
+.fmt button[aria-pressed=true] small{color:#0d2b20}
+.go{width:100%;height:54px;border:3px solid #0a2a1e;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer;margin-top:16px;box-shadow:5px 5px 0 #0a2a1e;transition:transform .1s,box-shadow .1s}
+.go:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #0a2a1e}
+.go:disabled{opacity:.7;cursor:progress}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:12px;border:2px solid #0a2a1e}
+.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .1s}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="deco" aria-hidden="true">
+<svg class="sun" viewBox="0 0 120 120"><g fill="#ffd23f"><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(0 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(30 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(60 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(90 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(120 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(150 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(180 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(210 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(240 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(270 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(300 60 60)"/><rect x="56" y="2" width="8" height="22" rx="4" transform="rotate(330 60 60)"/></g><circle cx="60" cy="60" r="30" fill="#ffd23f" stroke="#0a2a1e" stroke-width="4"/></svg>
+<svg class="l1" viewBox="0 0 400 400"><path d="M380 20C250 10 120 70 60 200c60-30 120-30 170-10-60 20-110 60-140 130 70-40 150-60 220-40-40-60-40-150 70-260z" fill="var(--leaf2)"/><path d="M380 20C300 120 200 220 90 320" stroke="var(--leaf1)" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M360 60c-60 0-140 40-200 120 50-10 100 0 140 20-30-50-20-100 60-140z" fill="var(--leaf1)"/></svg>
+<svg class="l2" viewBox="0 0 400 400"><path d="M20 380c20-150 110-270 260-320-40 50-50 110-30 160-50-30-110-30-160 10 60 0 110 30 140 80-80-20-160 0-210 70z" fill="var(--leaf2)"/><path d="M20 380C90 260 170 160 280 60" stroke="var(--leaf1)" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="330" cy="330" r="34" fill="#ff6b4a" stroke="#0a2a1e" stroke-width="4"/><circle cx="372" cy="270" r="18" fill="#52c7e8" stroke="#0a2a1e" stroke-width="4"/></svg>
+</div>
+<header><h1>會走路的小人</h1><p>設定場景及人物，匯出可無縫循環的動畫</p></header>
+<main>
+<section class="stageCard">
+  <div class="stage" id="stage"><canvas id="cv" width="600" height="810" aria-label="動畫預覽"></canvas></div>
+  <div class="cap"><span id="capSize"></span><span>點選畫面中的小人可個別設定，拖曳可移動位置</span></div>
+</section>
+
+<section class="panel">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="scene" aria-selected="true">畫面</button>
+    <button role="tab" data-t="people" aria-selected="false">人物</button>
+    <button role="tab" data-t="look" aria-selected="false">外觀</button>
+    <button role="tab" data-t="export" aria-selected="false">匯出</button>
+  </div>
+
+  <div class="pane" data-p="scene">
+    <h2>尺寸</h2>
+    <div class="row"><span>比例</span><div class="ctl"><div class="seg" id="ratio"></div></div></div>
+    <div class="row" id="customRow"><span>自訂比例</span><div class="ctl"><input type="number" id="rw" min="1" max="100" inputmode="numeric" aria-label="闊"><b>:</b><input type="number" id="rh" min="1" max="100" inputmode="numeric" aria-label="高"></div></div>
+    <div class="row"><span>清晰度</span><div class="ctl"><div class="seg" id="res"></div></div></div>
+    <h2>背景</h2>
+    <div class="row"><span>類型</span><div class="ctl"><div class="seg" id="bgMode"></div></div></div>
+    <div class="row" id="bgColorRow"><span>顏色</span><div class="ctl"><input type="color" id="bg1" aria-label="背景顏色"><input type="color" id="bg2" aria-label="漸層第二色"></div></div>
+    <div class="row" id="bgImgRow"><span>圖片</span><div class="ctl"><input type="file" id="bgFile" accept="image/*"></div></div>
+    <div class="row"><span>陰影</span><div class="ctl"><label class="tog">腳下陰影<input type="checkbox" id="shadow"></label></div></div>
+  </div>
+
+  <div class="pane" data-p="people" hidden>
+    <h2>整體</h2>
+    <div class="row"><span>人數</span><div class="ctl"><input type="range" id="count" min="1" max="20" step="1"><output id="countO"></output></div></div>
+    <div class="row"><span>排列</span><div class="ctl"><div class="seg" id="layout"></div></div></div>
+    <div class="row"><span>動態</span><div class="ctl"><div class="seg" id="motion"></div></div></div>
+    <div class="row"><span>方向</span><div class="ctl"><div class="seg" id="dirAll"></div></div></div>
+    <div class="row"><span>大小</span><div class="ctl"><input type="range" id="size" min="0.15" max="0.95" step="0.01"><output id="sizeO"></output></div></div>
+    <div class="row"><span>透視</span><div class="ctl"><label class="tog">較後的人物較小<input type="checkbox" id="persp"></label></div></div>
+    <h2>個別設定</h2>
+    <div class="people" id="people"></div>
+    <div class="figbox" id="figbox" hidden>
+      <div class="row"><span>方向</span><div class="ctl"><div class="seg" id="fDir"></div></div></div>
+      <div class="row"><span>速度</span><div class="ctl"><input type="range" id="fSp" min="0.5" max="2" step="0.05"><output id="fSpO"></output></div></div>
+      <div class="row"><span>大小</span><div class="ctl"><input type="range" id="fSz" min="0.4" max="1.6" step="0.02"><output id="fSzO"></output></div></div>
+      <div class="row"><span>左右位置</span><div class="ctl"><input type="range" id="fX" min="-0.05" max="1.05" step="0.005"><output id="fXO"></output></div></div>
+      <div class="row"><span>前後位置</span><div class="ctl"><input type="range" id="fY" min="0.3" max="1" step="0.005"><output id="fYO"></output></div></div>
+      <div class="row"><span>配色</span><div class="ctl"><select id="fPal"></select></div></div>
+      <div class="row"><span></span><div class="ctl"><button class="btn" id="fReset">還原此人設定</button></div></div>
+    </div>
+    <p class="note" id="peopleNote">選擇「全部」時，上方整體設定會套用於所有人；點選號碼或畫面中的小人，可個別調整。</p>
+  </div>
+
+  <div class="pane" data-p="look" hidden>
+    <h2>配色</h2>
+    <div class="row"><span>方式</span><div class="ctl"><div class="seg" id="palMode"></div></div></div>
+    <div class="row"><span>預設</span><div class="ctl"><div class="seg" id="presets"></div></div></div>
+    <div class="row"><span>手臂身軀</span><div class="ctl"><input type="color" id="armE" aria-label="手臂及身軀邊框色"><input type="color" id="armM" aria-label="手臂及身軀主色"></div></div>
+    <div class="row"><span>腿部頸部</span><div class="ctl"><input type="color" id="legE" aria-label="腿部及頸部邊框色"><input type="color" id="legM" aria-label="腿部及頸部主色"></div></div>
+    <div class="row"><span>關節</span><div class="ctl"><input type="color" id="jE" aria-label="關節邊框色"><input type="color" id="jM" aria-label="關節主色"></div></div>
+    <p class="note">每組左方為邊框色，右方為主色。</p>
+    <h2>動作</h2>
+    <div class="row"><span>步行節奏</span><div class="ctl"><input type="range" id="cyc" min="0.5" max="2.5" step="0.05"><output id="cycO"></output></div></div>
+    <div class="row"><span>步幅</span><div class="ctl"><input type="range" id="stride" min="0.4" max="1.4" step="0.05"><output id="strideO"></output></div></div>
+    <div class="row"><span>手臂擺幅</span><div class="ctl"><input type="range" id="swing" min="0" max="1.4" step="0.05"><output id="swingO"></output></div></div>
+    <div class="row"><span>手部</span><div class="ctl"><label class="tog">顯示手部圓球<input type="checkbox" id="hands"></label></div></div>
+  </div>
+
+  <div class="pane" data-p="export" hidden>
+    <h2>格式</h2>
+    <div class="fmt" id="fmt"></div>
+    <h2>設定</h2>
+    <div class="row"><span>片長</span><div class="ctl"><input type="range" id="dur" min="1" max="30" step="1"><output id="durO"></output></div></div>
+    <div class="row"><span>幀數</span><div class="ctl"><div class="seg" id="fps"></div></div></div>
+    <div class="row" id="matteRow"><span>GIF 邊緣</span><div class="ctl"><select id="matte"><option value="">不處理（略有鋸齒）</option><option value="#ffffff">融合白色</option><option value="#000000">融合黑色</option><option value="custom">融合自訂顏色</option></select><input type="color" id="matteC" aria-label="自訂融合顏色"></div></div>
+    <p class="note" id="info"></p>
+    <button class="go" id="go">匯出</button>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <p class="note" id="msg" role="status"></p>
+  </div>
+</section>
+</main>
+<script src="lib/pako.min.js"></script>
+<script src="lib/UPNG.js"></script>
+<script src="lib/fflate.js"></script>
+<script src="lib/webm-muxer.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
